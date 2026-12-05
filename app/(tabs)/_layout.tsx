@@ -11,11 +11,15 @@ const tabBar = components.tabBar;
 const TabIcon = ({ focused, icon }: TabIconProps) => {
     return (
         <View className="tabs-icon">
-            <View className={clsx('tabs-pill', focused && 'tabs-active')}>
+            <View className={clsx('tabs-pill', focused ? 'tabs-active' : '')}>
                 <Image
                     source={icon}
                     resizeMode="contain"
-                    className="tabs-glyph"
+                    className="tabs-glyph ml-2"
+                    style={{
+                        width: 30,
+                        height: 30,
+                    }}
                 />
             </View>
         </View>
