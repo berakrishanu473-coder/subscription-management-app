@@ -55,7 +55,7 @@
     }
 
     .tabs-active {
-        @apply bg-accent;
+        @apply bg-accent!;
     }
 
     .tabs-glyph {
