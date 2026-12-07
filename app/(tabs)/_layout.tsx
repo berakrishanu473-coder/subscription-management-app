@@ -15,7 +15,7 @@ const TabIcon = ({ focused, icon }: TabIconProps) => {
                 <Image
                     source={icon}
                     resizeMode="contain"
-                    className="tabs-glyph ml-2"
+                    className="tabs-glyph"
                     style={{
                         width: 30,
                         height: 30,
