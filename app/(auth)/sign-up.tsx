@@ -26,9 +26,9 @@ const SignUp = () => {
 
     // Client-side validation
     const emailValid = emailAddress.length === 0 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
-    const passwordValid = password.length === 0 || password.length >= 8;
-    const firstNameValid = firstName.length === 0 || firstName.length >= 2;
-    const lastNameValid = lastName.length === 0 || lastName.length >= 2;
+    const passwordValid = password.length > 0 && password.length >= 8;
+    const firstNameValid = firstName.length === 0 || firstName.trim().length >= 2;
+    const lastNameValid = lastName.length === 0 || lastName.trim().length >= 2;
     const formValid = emailAddress.length > 0 && password.length >= 8 && emailValid && firstNameValid && lastNameValid;
 
     const handleSubmit = async () => {
@@ -67,7 +67,13 @@ const SignUp = () => {
 
                     const url = decorateUrl('/(tabs)');
                     if (url.startsWith('http')) {
-                        window.location.href = url;
+                        // Only use window.location on web platform
+                        if (typeof window !== 'undefined' && window.location) {
+                            window.location.href = url;
+                        } else {
+                            // On native, just use router navigation
+                            router.replace('/(tabs)' as Href);
+                        }
                     } else {
                         router.replace(url as Href);
                     }
@@ -137,6 +143,12 @@ const SignUp = () => {
                                             <Text className="auth-error">{errors.fields.code.message}</Text>
                                         )}
                                     </View>
+
+                                    {errors.global && (
+                                        <Text className="auth-error">
+                                            {errors.global[0].message}
+                                        </Text>
+                                    )}
 
                                     <Pressable
                                         className={`auth-button ${(!code || fetchStatus === 'fetching') && 'auth-button-disabled'}`}
@@ -278,6 +290,12 @@ const SignUp = () => {
                                         <Text className="auth-helper">Minimum 8 characters required</Text>
                                     )}
                                 </View>
+
+                                {errors.global && (
+                                    <Text className="auth-error">
+                                        {errors.global[0].message}
+                                    </Text>
+                                )}
 
                                 <Pressable
                                     className={`auth-button ${(!formValid || fetchStatus === 'fetching') && 'auth-button-disabled'}`}
