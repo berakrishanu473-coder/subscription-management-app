@@ -12,15 +12,12 @@ This is an [Expo](https://expo.dev) project with Clerk authentication for managi
 
 2. Set up environment variables
 
-   Copy `.env.example` to `.env` and add your Clerk publishable key:
-
-   ```bash
-   cp .env.example .env
-   ```
+   Create `.env` and add your Clerk publishable key:
+   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=`pk_live_REPLACE_ME`
 
    Then edit `.env` and replace `pk_live_REPLACE_ME` with your actual Clerk publishable key from [Clerk Dashboard](https://dashboard.clerk.com/~/api-keys).
 
-3. Start the app
+4. Start the app
 
    ```bash
    npx expo start
