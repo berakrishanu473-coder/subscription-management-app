@@ -4,6 +4,7 @@ import { Href, Link, useRouter } from 'expo-router'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
 import { styled } from 'nativewind'
 import { useSignIn } from '@clerk/expo'
+import { posthog } from '@/lib/posthog'
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -34,10 +35,13 @@ const SignIn = () => {
 
         if (error) {
             console.error(JSON.stringify(error, null, 2));
+            posthog?.logger.warn('sign_in_failed', { method: 'password', error_code: error.code });
             return;
         }
 
         if (signIn.status === 'complete') {
+            posthog?.capture('user_signed_in', { method: 'password' });
+            posthog?.logger.info('sign_in_completed', { method: 'password' });
             await signIn.finalize({
                 navigate: ({ session, decorateUrl }) => {
                     if (session?.currentTask) {
@@ -80,6 +84,7 @@ const SignIn = () => {
         await signIn.mfa.verifyEmailCode({ code });
 
         if (signIn.status === 'complete') {
+            posthog?.capture('user_signed_in', { method: 'password_email_code' });
             await signIn.finalize({
                 navigate: ({ session, decorateUrl }) => {
                     if (session?.currentTask) {
