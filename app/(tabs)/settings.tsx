@@ -4,6 +4,7 @@ import { styled } from "nativewind";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { useClerk, useUser } from '@clerk/expo';
 import images from '@/constants/images';
+import { posthog } from '@/lib/posthog';
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -12,7 +13,17 @@ const Settings = () => {
   const { user } = useUser();
 
   const handleSignOut = async () => {
-      await signOut();
+    // Capture before signOut: the identity reset in app/_layout.tsx runs once the user is gone.
+    try {
+        posthog?.capture("sign_out_requested");
+        await signOut();
+        posthog?.capture('user_signed_out');
+    } catch (error: any) {
+        console.error("Sign out failed:", error);
+        posthog?.capture("sign_out_failed", {
+            error_message: error?.message ?? "Unknown error",
+        });
+    }
   };
 
   const displayName = `${user?.firstName} ${user?.lastName}` || user?.emailAddresses[0]?.emailAddress || 'User';

@@ -4,6 +4,7 @@ import { Link, Href, useRouter } from 'expo-router'
 import { useAuth, useSignUp } from '@clerk/expo';
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
 import { styled } from 'nativewind';
+import { posthog } from '@/lib/posthog';
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -58,6 +59,7 @@ const SignUp = () => {
         });
 
         if (signUp.status === 'complete') {
+            posthog?.capture('user_signed_up', { method: 'password_email_code' });
             await signUp.finalize({
                 navigate: ({ session, decorateUrl }) => {
                     if (session?.currentTask) {
