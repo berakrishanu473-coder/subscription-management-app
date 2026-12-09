@@ -13,10 +13,17 @@ const Settings = () => {
   const { user } = useUser();
 
   const handleSignOut = async () => {
-      // Capture before signOut: the identity reset in app/_layout.tsx runs once the user is gone.
-      posthog?.capture('user_signed_out');
-      posthog?.logger.info('sign_out_requested');
-      await signOut();
+    // Capture before signOut: the identity reset in app/_layout.tsx runs once the user is gone.
+    try {
+        posthog?.capture("sign_out_requested");
+        await signOut();
+        posthog?.capture('user_signed_out');
+    } catch (error: any) {
+        console.error("Sign out failed:", error);
+        posthog?.capture("sign_out_failed", {
+            error_message: error?.message ?? "Unknown error",
+        });
+    }
   };
 
   const displayName = `${user?.firstName} ${user?.lastName}` || user?.emailAddresses[0]?.emailAddress || 'User';

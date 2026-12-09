@@ -1,7 +1,7 @@
 import { SplashScreen, Stack, usePathname, useGlobalSearchParams } from "expo-router";
 import "@/global.css";
 import { useFonts } from "expo-font";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { PostHogProvider } from "posthog-react-native";
@@ -18,7 +18,8 @@ if(!publishableKey) {
 function RootLayoutContent() {
   const { isLoaded: authLoaded } = useAuth();
   const { isLoaded: userLoaded, user } = useUser();
-  const identifiedUserId = useRef<string | null>(null);
+  const [identityReady, setIdentityReady] = useState(false);
+  const lastReconciledUserId  = useRef<string | null>(null);
   const [fontsLoaded, fontError] = useFonts({
     "sans-bold": require("../assets/fonts/PlusJakartaSans-Bold.ttf"),
     "sans-regular": require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
@@ -35,28 +36,54 @@ function RootLayoutContent() {
   const userFirstName = user?.firstName;
   const userLastName = user?.lastName;
   useEffect(() => {
-    if (!posthog || !userLoaded) return;
-    if (userId) {
-      const name = [userFirstName, userLastName].filter(Boolean).join(" ");
-      posthog.identify(userId, {
-        ...(userEmail ? { email: userEmail } : {}),
-        ...(name ? { name } : {}),
-      });
-      identifiedUserId.current = userId;
-    } else if (identifiedUserId.current) {
-      posthog.reset();
-      identifiedUserId.current = null;
+  if (!posthog || !authLoaded || !userLoaded) return;
+
+  let cancelled = false;
+
+  const reconcileIdentity = async () => {
+    setIdentityReady(false);
+
+    try {
+      if (userId) {
+        if (lastReconciledUserId.current !== userId) {
+          const name = [userFirstName, userLastName]
+            .filter(Boolean)
+            .join(" ");
+
+          posthog?.identify(userId, {
+            ...(userEmail ? { email: userEmail } : {}),
+            ...(name ? { name } : {}),
+          });
+
+          lastReconciledUserId.current = userId;
+        }
+      } else if (lastReconciledUserId.current !== "signed-out") {
+        // Reset persisted PostHog identity, including on cold start.
+        posthog?.reset();
+        lastReconciledUserId.current = "signed-out";
+      }
+    } finally {
+      if (!cancelled) {
+        setIdentityReady(true);
+      }
     }
-  }, [userLoaded, userId, userEmail, userFirstName, userLastName]);
+  };
+
+  reconcileIdentity();
+
+  return () => {
+    cancelled = true;
+  };
+}, [authLoaded, userLoaded, userId, userEmail, userFirstName, userLastName]);
 
   // Manual screen tracking for expo-router (captureScreens is off).
   const pathname = usePathname();
   const params = useGlobalSearchParams();
   useEffect(() => {
-    if (!posthog || !pathname) return;
-    posthog.screen(pathname, params as Record<string, string>);
+    if (!posthog || !pathname || !identityReady) return;
+    posthog?.screen(pathname, params as Record<string, string>);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, identityReady]);
 
   useEffect(() => {
     if (( fontsLoaded && authLoaded) || fontError) {
