@@ -1,9 +1,9 @@
 import "@/global.css"
 import { styled } from "nativewind";
-import { FlatList, Image, Text, View } from "react-native";
+import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import images from "@/constants/images";
-import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { HOME_BALANCE, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import { formatCurrency } from "@/lib/utils";
 import dayjs from "dayjs";
@@ -13,12 +13,35 @@ import SubscriptionCard from "@/components/SubscriptionCard";
 import { useState } from "react";
 import { useUser } from "@clerk/expo";
 import { posthog } from "@/lib/posthog";
+import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
+import { useSubscriptionStore } from "@/lib/subscriptionStore";
 
 const SafeAreaView = styled(RNSafeAreaView);
  
 export default function App() {
   const { user } = useUser();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const { subscriptions, addSubscription } = useSubscriptionStore();
+
+  const handleSubscriptionPress = (item: Subscription) => {
+      const isExpanding = expandedSubscriptionId !== item.id;
+      setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id));
+      posthog?.capture(isExpanding ? 'subscription_expanded' : 'subscription_collapsed', {
+          subscription_name: item.name,
+          subscription_id: item.id,
+      });
+  };
+
+  const handleCreateSubscription = (newSubscription: Subscription) => {
+      addSubscription(newSubscription);
+      posthog?.capture('subscription_created', {
+          subscription_name: newSubscription.name,
+          subscription_price: newSubscription.price,
+          subscription_frequency: newSubscription.frequency ?? null,
+          subscription_category: newSubscription.category ?? null,
+      });
+  };
 
   // Get user display name: firstName, fullName, or email
   const displayName = `${user?.firstName} ${user?.lastName}` || user?.emailAddresses[0]?.emailAddress || 'User';
@@ -37,7 +60,9 @@ export default function App() {
                   <Text className="home-user-name">{displayName}</Text>
                 </View>
 
-                <Image source={icons.add} className="home-add-icon" />
+                <Pressable onPress={() => setIsModalVisible(true)}>
+                  <Image source={icons.add} className="home-add-icon" />
+                </Pressable>
             </View>
 
               <View className="home-balance-card">
@@ -69,24 +94,14 @@ export default function App() {
               <ListHeading title="All Subscriptions" />
             </>
           )}
-          data={HOME_SUBSCRIPTIONS}
+          data={subscriptions}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <SubscriptionCard 
               {...item} 
               expanded={expandedSubscriptionId === item.id}
               onPress={() => {
-                if (expandedSubscriptionId !== item.id) {
-                  posthog?.capture("subscription_card_expanded", {
-                    subscription_id: item.id,
-                    subscription_name: item.name,
-                    category: item.category ?? null,
-                    billing: item.billing,
-                    price: item.price,
-                    currency: item.currency ?? null,
-                  });
-                }
-                setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id));
+                handleSubscriptionPress(item)
               }}
             />
           )}
@@ -95,6 +110,12 @@ export default function App() {
           ItemSeparatorComponent={() => <View className="h-4" />}
           ListEmptyComponent={<Text className="home-empty-state">No subscriptions yet.</Text>}
           contentContainerClassName="pb-30"
+        />
+
+        <CreateSubscriptionModal
+            visible={isModalVisible}
+            onClose={() => setIsModalVisible(false)}
+            onSubmit={handleCreateSubscription}
         />
 
     </SafeAreaView>

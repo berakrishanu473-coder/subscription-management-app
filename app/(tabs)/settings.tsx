@@ -18,6 +18,7 @@ const Settings = () => {
         posthog?.capture("sign_out_requested");
         await signOut();
         posthog?.capture('user_signed_out');
+        posthog?.reset();
     } catch (error: any) {
         console.error("Sign out failed:", error);
         posthog?.capture("sign_out_failed", {
