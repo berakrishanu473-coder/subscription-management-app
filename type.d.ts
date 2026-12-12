@@ -30,10 +30,12 @@ declare global {
     }
 
     interface SubscriptionCardProps extends Omit<Subscription, "id"> {
+        id: string;
         expanded: boolean;
         onPress: () => void;
         onCancelPress?: () => void;
         isCancelling?: boolean;
+        onDelete: (id: string) => void;
     }
 
     interface UpcomingSubscription {

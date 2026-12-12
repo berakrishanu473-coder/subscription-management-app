@@ -15,14 +15,26 @@ import { useUser } from "@clerk/expo";
 import { posthog } from "@/lib/posthog";
 import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
 import { useSubscriptionStore } from "@/lib/subscriptionStore";
+import { useMemo } from 'react';
+import { useSession } from '@clerk/expo';
+import { createSupabaseClient } from "@/lib/supabase";
 
 const SafeAreaView = styled(RNSafeAreaView);
  
 export default function App() {
   const { user } = useUser();
+  const { session } = useSession();
+
+  const supabase = useMemo(
+    () =>
+      createSupabaseClient(
+        async () => session?.getToken() ?? null
+      ),
+    [session]
+  );
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const { subscriptions, addSubscription } = useSubscriptionStore();
+  const { subscriptions, addSubscription, setSubscriptions } = useSubscriptionStore();
 
   const handleSubscriptionPress = (item: Subscription) => {
       const isExpanding = expandedSubscriptionId !== item.id;
@@ -33,7 +45,37 @@ export default function App() {
       });
   };
 
-  const handleCreateSubscription = (newSubscription: Subscription) => {
+  const handleCreateSubscription = async(newSubscription: Subscription) => {
+      if (!session) {
+        console.error('User is not authenticated');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('subscriptions')
+        .insert({
+          id: newSubscription.id,
+          name: newSubscription.name,
+          price: newSubscription.price,
+          currency: newSubscription.currency,
+          billing: newSubscription.billing,
+          frequency: newSubscription.frequency ?? null,
+          category: newSubscription.category ?? null,
+          plan: newSubscription.plan ?? null,
+          payment_method: newSubscription.paymentMethod ?? null,
+          status: newSubscription.status ?? null,
+          start_date: newSubscription.startDate ?? null,
+          renewal_date: newSubscription.renewalDate ?? null,
+          icon: icons.plus,
+          color: newSubscription.color ?? null,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Subscription creation failed:', error.message);
+        return;
+      }
       addSubscription(newSubscription);
       posthog?.capture('subscription_created', {
           subscription_name: newSubscription.name,
@@ -41,6 +83,36 @@ export default function App() {
           subscription_frequency: newSubscription.frequency ?? null,
           subscription_category: newSubscription.category ?? null,
       });
+
+      console.log('Subscription saved:', data);
+  };
+
+  const handleDeleteSubscription = async (id: string) => {
+    const deletedSubscription = subscriptions.find(
+      (item) => item.id === id
+    );
+    const { error } = await supabase
+      .from('subscriptions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Failed to delete subscription:', error.message);
+      return;
+    }
+
+    // Update Zustand store after successful deletion
+    setSubscriptions(
+      subscriptions.filter((item) => item.id !== id)
+    );
+
+    // Track deletion in PostHog
+    posthog?.capture('subscription_deleted', {
+      subscription_id: id,
+      subscription_name: deletedSubscription?.name ?? null,
+      subscription_category: deletedSubscription?.category ?? null,
+      subscription_price: deletedSubscription?.price ?? null,
+    });
   };
 
   // Get user display name: firstName, fullName, or email
@@ -100,9 +172,8 @@ export default function App() {
             <SubscriptionCard 
               {...item} 
               expanded={expandedSubscriptionId === item.id}
-              onPress={() => {
-                handleSubscriptionPress(item)
-              }}
+              onPress={() => {handleSubscriptionPress(item)}}
+              onDelete={handleDeleteSubscription}
             />
           )}
           extraData={expandedSubscriptionId}

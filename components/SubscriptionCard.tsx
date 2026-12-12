@@ -1,9 +1,10 @@
-import { View, Text, Image, Pressable } from 'react-native'
-import React from 'react'
+import { View, Text, Image, Pressable, Modal } from 'react-native'
+import React, { useState } from 'react'
 import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from '@/lib/utils'
 import clsx from 'clsx'
 
-const SubscriptionCard = ({ name, price, currency, icon, billing, color, category, plan, renewalDate, expanded, onPress, paymentMethod, startDate, status }: SubscriptionCardProps) => {
+const SubscriptionCard = ({ id, name, price, currency, icon, billing, color, category, plan, renewalDate, expanded, onPress, paymentMethod, startDate, status, onCancelPress, onDelete }: SubscriptionCardProps) => {
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   return (
     <Pressable onPress={onPress} className={clsx("sub-card", expanded ? "sub-card-expanded" : "bg-card")} style={!expanded && color ? { backgroundColor: color! } : undefined}>
       <View className="sub-head">
@@ -17,10 +18,58 @@ const SubscriptionCard = ({ name, price, currency, icon, billing, color, categor
             </View>
         </View>
 
-        <View className="sub-price-box">
+        <View className="sub-price-box mr-2">
             <Text className="sub-price">{formatCurrency(price, currency)}</Text>
             <Text className="sub-billing">{billing}</Text>
         </View>
+
+        <Modal
+          visible={showDeleteConfirmation}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowDeleteConfirmation(false)}
+        >
+          <Pressable 
+            className="flex-1 justify-center items-center bg-black/50"
+            onPress={() => setShowDeleteConfirmation(false)}
+          >
+            <Pressable 
+              className="bg-white p-6 rounded-2xl w-4/5"
+              onPress={(event) => event.stopPropagation()}
+            >
+              <Text className="text-lg font-bold mb-2">
+                Cancel & Delete Subscription?
+              </Text>
+
+              <Text className="mb-5">
+                Are you sure you want to cancel and delete this subscription?
+              </Text>
+
+              <View className='flex flex-row justify-between'>
+                <Pressable
+                  onPress={() => setShowDeleteConfirmation(false)}
+                  className='px-2.5 py-1.25 rounded-xl bg-black'
+                >
+                  <Text className='text-white'>Cancel</Text>
+                </Pressable>
+
+                <Pressable 
+                  onPress={() => onDelete(id)}
+                  className='px-3 py-1.25 rounded-xl bg-green-500'
+                >
+                  <Text className="text-white font-bold">Yes</Text>
+                </Pressable>
+              </View>
+            </Pressable>
+          </Pressable>
+        </Modal>
+
+        <Pressable
+            onPress={() => setShowDeleteConfirmation(true)}
+            className="bg-red-500 px-2.5 py-2 mr-1 ml-3 rounded-lg"
+          >
+            <Text className="text-white font-semibold">Cancel</Text>
+        </Pressable>
       </View>
 
       {expanded && (
