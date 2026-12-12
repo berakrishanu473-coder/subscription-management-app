@@ -2,6 +2,7 @@ import { View, Text, Image, Pressable, Modal } from 'react-native'
 import React, { useState } from 'react'
 import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from '@/lib/utils'
 import clsx from 'clsx'
+import { icons } from '@/constants/icons'
 
 const SubscriptionCard = ({ id, name, price, currency, icon, billing, color, category, plan, renewalDate, expanded, onPress, paymentMethod, startDate, status, onCancelPress, onDelete }: SubscriptionCardProps) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -9,7 +10,7 @@ const SubscriptionCard = ({ id, name, price, currency, icon, billing, color, cat
     <Pressable onPress={onPress} className={clsx("sub-card", expanded ? "sub-card-expanded" : "bg-card")} style={!expanded && color ? { backgroundColor: color! } : undefined}>
       <View className="sub-head">
         <View className="sub-main">
-            <Image source={icon} className="sub-icon" />
+            <Image source={icons.star} className="sub-icon" />
             <View className="sub-copy">
               <Text numberOfLines={1} className="sub-title">{name}</Text>
               <Text numberOfLines={1} className="sub-meta" ellipsizeMode="tail">

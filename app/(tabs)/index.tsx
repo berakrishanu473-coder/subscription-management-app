@@ -66,7 +66,7 @@ export default function App() {
           status: newSubscription.status ?? null,
           start_date: newSubscription.startDate ?? null,
           renewal_date: newSubscription.renewalDate ?? null,
-          icon: icons.plus,
+          icon: icons.star,
           color: newSubscription.color ?? null,
         })
         .select()
