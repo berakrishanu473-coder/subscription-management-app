@@ -1,0 +1,31 @@
+{
+  "id": "react-native",
+  "displayName": "React Native",
+  "match": {
+    "framework": "react-native"
+  },
+  "rules": {
+    "file": "references/COMMANDMENTS.md",
+    "description": "Framework-specific rules the integration must follow"
+  },
+  "products": {
+    "integration": [
+      {
+        "file": "references/react-native.md",
+        "description": "PostHog React native SDK"
+      }
+    ],
+    "error-tracking": [
+      {
+        "file": "references/error-tracking/react-native.md",
+        "description": "React native error tracking installation"
+      }
+    ],
+    "feature-flags": [
+      {
+        "file": "references/feature-flags/react-native.md",
+        "description": "React native feature flags installation"
+      }
+    ]
+  }
+}

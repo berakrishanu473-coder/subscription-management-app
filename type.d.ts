@@ -24,15 +24,18 @@ declare global {
         price: number;
         currency?: string;
         billing: string;
+        frequency?: string;
         renewalDate?: string;
         color?: string;
     }
 
     interface SubscriptionCardProps extends Omit<Subscription, "id"> {
+        id: string;
         expanded: boolean;
         onPress: () => void;
         onCancelPress?: () => void;
         isCancelling?: boolean;
+        onDelete: (id: string) => void;
     }
 
     interface UpcomingSubscription {
@@ -49,6 +52,7 @@ declare global {
 
     interface ListHeadingProps {
         title: string;
+        link: Href;
     }
 }
 
