@@ -10,6 +10,9 @@ module.exports = ({ config }) => ({
   },
   ios: {
     bundleIdentifier: "com.recurrly.app",
+    config: {
+      usesNonExemptEncryption: false,
+    },
   },
   extra: {
     ...config.extra,
