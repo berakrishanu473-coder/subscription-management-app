@@ -150,7 +150,7 @@ export default function App() {
               </View>
 
               <View className="mt-2 mb-4">
-                <ListHeading title="Upcoming" />
+                <ListHeading title="Upcoming" link="/insights" />
                 <FlatList
                   data={UPCOMING_SUBSCRIPTIONS}
                   renderItem={({ item }) => (
@@ -163,7 +163,7 @@ export default function App() {
                 />
               </View>
 
-              <ListHeading title="All Subscriptions" />
+              <ListHeading title="All Subscriptions" link="/subscriptions" />
             </>
           )}
           data={subscriptions}
