@@ -63,7 +63,7 @@ const Insights = () => {
           noOfSections={4}
           maxValue={Math.max(
             1,
-            ...monthlyChartData.map((item) => item.value)
+            ...monthlyChartData.map((item) => item.value + 1)
           )}
           frontColor="#ea7a53"
           showValuesAsTopLabel
@@ -84,7 +84,7 @@ const Insights = () => {
             noOfSections={4}
             maxValue={Math.max(
               1,
-              ...subscriptionPriceData.map((item) => item.value)
+              ...subscriptionPriceData.map((item) => item.value + 1)
             )}
             showValuesAsTopLabel
             frontColor="#ea7a53"

@@ -4,7 +4,7 @@ import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from '@
 import clsx from 'clsx'
 import { icons } from '@/constants/icons'
 
-const SubscriptionCard = ({ id, name, price, currency, icon, billing, color, category, plan, renewalDate, expanded, onPress, paymentMethod, startDate, status, onCancelPress, onDelete }: SubscriptionCardProps) => {
+const SubscriptionCard = ({ id, name, price, currency, billing, color, category, plan, renewalDate, expanded, onPress, paymentMethod, startDate, status, onCancelPress, onDelete }: SubscriptionCardProps) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   return (
     <Pressable onPress={onPress} className={clsx("sub-card", expanded ? "sub-card-expanded" : "bg-card")} style={!expanded && color ? { backgroundColor: color! } : undefined}>
@@ -35,28 +35,34 @@ const SubscriptionCard = ({ id, name, price, currency, icon, billing, color, cat
             onPress={() => setShowDeleteConfirmation(false)}
           >
             <Pressable 
-              className="bg-white p-6 rounded-2xl w-4/5"
+              className="bg-white pl-4 pr-2 py-8 rounded-2xl w-4/5"
               onPress={(event) => event.stopPropagation()}
             >
-              <Text className="text-lg font-bold mb-2">
-                Cancel & Delete Subscription?
-              </Text>
+              <View className='flex flex-row'>
+                <Text className="text-lg font-bold mb-3 -mt-2">
+                  Cancel & Delete Subscription?
+                </Text>
+
+                <Pressable onPress={() => setShowDeleteConfirmation(false)}>
+                  <Image source={icons.cross} className="home-add-icon ml-5 -mt-5" />
+                </Pressable>
+              </View>
 
               <Text className="mb-5">
-                Are you sure you want to cancel and delete this subscription?
+                {`Are you sure you want to cancel and delete ${name} subscription?`}
               </Text>
 
               <View className='flex flex-row justify-between'>
                 <Pressable
                   onPress={() => setShowDeleteConfirmation(false)}
-                  className='px-2.5 py-1.25 rounded-xl bg-black'
+                  className='px-2.5 py-1.25 mt-3 rounded-xl bg-black'
                 >
                   <Text className='text-white'>Cancel</Text>
                 </Pressable>
 
                 <Pressable 
                   onPress={() => onDelete(id)}
-                  className='px-3 py-1.25 rounded-xl bg-green-500'
+                  className='px-3 py-1.25 mt-3 mr-2 rounded-xl bg-green-500'
                 >
                   <Text className="text-white font-bold">Yes</Text>
                 </Pressable>
